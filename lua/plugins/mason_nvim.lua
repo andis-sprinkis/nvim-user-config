@@ -137,9 +137,6 @@ local M = {
       end
     end
 
-    require("mason").setup()
-    require('mason-null-ls').setup({ ensure_installed = linters_formatters })
-
     -- To use 'prettier' insead of the LSP formatting capabilities
     local function rm_formatting_capabilities(client, bufnr)
       local server_capabilities                           = client.server_capabilities
@@ -193,23 +190,24 @@ local M = {
       },
     })
 
-    lsp.config('cssls', {
+    lsp.config('css_ls', {
       on_attach = rm_formatting_capabilities,
     })
 
     lsp.config('html', {
-      handlers = {
-        ["textDocument/publishDiagnostics"] = function(err, result, ctx)
-          if result and result.uri and vim.endswith(result.uri, ".ejs") then
+      on_attach = function(client, bufnr)
+        client.handlers["textDocument/publishDiagnostics"] = function(err, result, ctx)
+          if result and result.uri and result.diagnostics and vim.endswith(result.uri, ".ejs") then
             result.diagnostics = vim.tbl_filter(function(diag)
               return diag.source ~= "javascript" and diag.source ~= "typescript"
             end, result.diagnostics)
           end
 
           vim.lsp.diagnostic.on_publish_diagnostics(err, result, ctx)
-        end,
-      },
-      on_attach = rm_formatting_capabilities,
+        end
+
+        rm_formatting_capabilities(client, bufnr)
+      end,
     })
 
     lsp.config('ts_ls', {
@@ -223,7 +221,11 @@ local M = {
       capabilities = clangd_capabilities,
     })
 
+    require("mason").setup()
+
     require("mason-lspconfig").setup({ ensure_installed = lsp_servers })
+
+    require('mason-null-ls').setup({ ensure_installed = linters_formatters })
 
     local null_ls = require('null-ls')
 
