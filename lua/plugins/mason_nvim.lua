@@ -195,6 +195,17 @@ local M = {
     })
 
     lsp.config('html', {
+      handlers = {
+        ["textDocument/publishDiagnostics"] = function(err, result, ctx)
+          if result and result.uri and result.uri:match("%.ejs$") then
+            result.diagnostics = vim.tbl_filter(function(diag)
+              return diag.source ~= "javascript" and diag.source ~= "typescript"
+            end, result.diagnostics)
+          end
+
+          vim.lsp.diagnostic.on_publish_diagnostics(err, result, ctx)
+        end,
+      },
       on_attach = rm_formatting_capabilities,
     })
 
