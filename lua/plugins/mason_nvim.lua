@@ -190,7 +190,7 @@ local M = {
       },
     })
 
-    lsp.config('css_ls', {
+    lsp.config('cs_ls', {
       on_attach = rm_formatting_capabilities,
     })
 
