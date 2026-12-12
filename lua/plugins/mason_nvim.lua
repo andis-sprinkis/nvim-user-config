@@ -190,24 +190,12 @@ local M = {
       },
     })
 
-    lsp.config('cssls', {
+    lsp.config('css_ls', {
       on_attach = rm_formatting_capabilities,
     })
 
     lsp.config('html', {
-      on_attach = function(client, bufnr)
-        client.handlers["textDocument/publishDiagnostics"] = function(err, result, ctx)
-          if result and result.uri and result.diagnostics and vim.endswith(result.uri, ".ejs") then
-            result.diagnostics = vim.tbl_filter(function(diag)
-              return diag.source ~= "javascript" and diag.source ~= "typescript"
-            end, result.diagnostics)
-          end
-
-          vim.lsp.diagnostic.on_publish_diagnostics(err, result, ctx)
-        end
-
-        rm_formatting_capabilities(client, bufnr)
-      end,
+      on_attach = rm_formatting_capabilities,
     })
 
     lsp.config('ts_ls', {
