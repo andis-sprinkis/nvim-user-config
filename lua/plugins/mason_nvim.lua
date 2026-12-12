@@ -137,6 +137,10 @@ local M = {
       end
     end
 
+    require("mason").setup()
+    require("mason-lspconfig").setup({ ensure_installed = lsp_servers })
+    require('mason-null-ls').setup({ ensure_installed = linters_formatters })
+
     -- To use 'prettier' insead of the LSP formatting capabilities
     local function rm_formatting_capabilities(client, bufnr)
       local server_capabilities                           = client.server_capabilities
@@ -219,12 +223,6 @@ local M = {
     lsp.config('clangd', {
       capabilities = clangd_capabilities,
     })
-
-    require("mason").setup()
-
-    require("mason-lspconfig").setup({ ensure_installed = lsp_servers })
-
-    require('mason-null-ls').setup({ ensure_installed = linters_formatters })
 
     local null_ls = require('null-ls')
 
