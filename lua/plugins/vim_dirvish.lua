@@ -26,8 +26,9 @@ local M = {
         pattern = 'dirvish',
         callback = function()
           -- Workaround for https://github.com/justinmk/vim-dirvish/issues/257
-          vim.opt_local.listchars = vim.opt.listchars:get()
-          vim.opt_local.listchars:remove('precedes')
+          local listchars = vim.opt.listchars:get()
+          listchars.precedes = nil
+          vim.opt_local.listchars = listchars
 
           km('n', '=', ':call dirvish#open("edit", 0)<CR>',
             { desc = "Open file at cursor (vim-dirvish)", silent = true, nowait = true, buffer = true })

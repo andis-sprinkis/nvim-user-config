@@ -30,12 +30,7 @@ o.expandtab = true
 o.foldlevel = 99
 o.foldlevelstart = 99
 o.list = true
-opt.listchars:append {
-  eol = '↲',
-  extends = '>',
-  precedes = '<',
-  tab = '» ',
-}
+opt.listchars:append('eol:↲,extends:>,precedes:<,tab:» ')
 o.mouse = 'a'
 o.mousemoveevent = true
 o.mousescroll = 'ver:6,hor:12'
