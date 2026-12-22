@@ -1,4 +1,5 @@
 local M = {
+  -- enabled = false,
   'https://github.com/justinmk/vim-dirvish',
   branch = 'master',
   commit = '4cbf39ce024c57f700c4d5502cc172ea91d69360',

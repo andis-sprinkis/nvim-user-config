@@ -93,6 +93,8 @@ km('n', '<leader>l', '<C-w>l', { desc = "Move cursor to window left of current o
 km('n', '<leader>h', '<C-w>h', { desc = "Move cursor to window right of current one (user)" })
 km('n', '<leader>u', require('undotree').open, { desc = "Open undotree (user)" })
 
+-- km('n', '<leader>-', '<Plug>(nvim-dir-up)', { desc = "Open parent directory (user)" })
+
 km(
   'n',
   '<Esc>',
