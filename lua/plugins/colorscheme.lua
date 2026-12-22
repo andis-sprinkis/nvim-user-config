@@ -1,16 +1,19 @@
 local M = {
   'https://github.com/Mofiqul/vscode.nvim',
   branch = 'main',
-  commit = 'aa1102a7e15195c9cca22730b09224a7f7745ba8',
+  commit = 'a2aee499c7276228956eee6313b60639ea37a741',
   config = function()
     local colorscheme_vscode = require('vscode')
 
+    local c = require('vscode.colors').get_colors()
+
     colorscheme_vscode.setup({
       italic_comments = true,
-      color_overrides = {
+      group_overrides = {
         -- TODO: dynamic override per light & dark theme
-        vscPopupBack = '#272727',
-      },
+        Pmenu = { bg = c.d_black_40 },
+        NormalFloat = { bg = c.d_black_40 }
+      }
     })
     colorscheme_vscode.load()
   end,
