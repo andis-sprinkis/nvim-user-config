@@ -75,7 +75,7 @@ cmd.amenu("PopUp.Horizontal\\ split", ":split<cr>")
 cmd.amenu("PopUp.Vertical\\ split", ":vsplit<cr>")
 cmd.amenu("PopUp.-4-", "<Nop>")
 cmd.amenu("PopUp.Quit\\ all", "<Cmd>qa<CR>")
-cmd.amenu("PopUp.Quit\\ window", "<Cmd>q<CR>")
+cmd.amenu("PopUp.Quit", "<Cmd>q<CR>")
 
 -- km({ 'n', 'v' }, '=', '+')
 -- km({ 'n', 'v' }, '+', '=')
