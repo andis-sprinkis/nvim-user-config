@@ -93,7 +93,12 @@ end
 cmd.aunmenu("PopUp.How-to\\ disable\\ mouse")
 cmd.amenu("PopUp.-2-", "<Nop>")
 cmd.amenu("PopUp.Up\\ directory", dir_up_cmd)
-cmd.amenu("PopUp.Quit", "<Cmd>q<CR>")
+cmd.amenu("PopUp.-3-", "<Nop>")
+cmd.amenu("PopUp.Horizontal\\ split", ":split<cr>")
+cmd.amenu("PopUp.Vertical\\ split", ":vsplit<cr>")
+cmd.amenu("PopUp.-4-", "<Nop>")
+cmd.amenu("PopUp.Quit\\ window", "<Cmd>q<CR>")
+cmd.amenu("PopUp.Quit\\ all", "<Cmd>qa<CR>")
 
 -- km({ 'n', 'v' }, '=', '+')
 -- km({ 'n', 'v' }, '+', '=')
