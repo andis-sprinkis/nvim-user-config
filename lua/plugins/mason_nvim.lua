@@ -35,12 +35,12 @@ local M = {
       'eslint@4.10.0',
       'html@4.10.0',
       'jsonls@4.10.0',
-      'lua_ls@3.19.1',
+      'lua_ls@3.19.4',
       -- 'pylsp@1.15.0?extra=all',
-      'ruff@0.16.10',
-      'stylelint_lsp@1.1.1',
-      'ts_ls@6.0.1',
-      'yamlls@1.24.0',
+      'ruff@0.17.8',
+      'stylelint_lsp@1.2.0',
+      'ts_ls@6.1.0',
+      'yamlls@2.0.0',
     }
 
     if sys_reqr.lsp_neocmake then table.insert(lsp_servers, 'neocmake@v0.10.2') end
@@ -48,7 +48,7 @@ local M = {
 
     local linters_formatters = {
       'asmfmt@v1.3.2',
-      'prettier@3.8.3',
+      'prettier@3.10.3',
       'shellcheck@v0.11.0',
       'checkmake@v0.3.2',
     }
