@@ -1,7 +1,7 @@
 local M = {
   'https://github.com/lukas-reineke/indent-blankline.nvim',
   branch = 'master',
-  commit = 'f1e186e44d3b7f9ae918008e2c28ce37c6023d2d',
+  commit = '241f445e6b6e71880a5c535d450e36d9e85c9f61',
   config = function()
     require "ibl".setup({
       indent = { char = '│' },

@@ -1,7 +1,7 @@
 local M = {
   'https://github.com/lewis6991/gitsigns.nvim',
   branch = 'main',
-  commit = 'ef707fb93301a9b856f36eae4c8f56f5b988a794',
+  commit = 'af9d944f1975414b5642cc189fb80af65f04d547',
   config = function()
     require('gitsigns').setup {
       sign_priority = 11,

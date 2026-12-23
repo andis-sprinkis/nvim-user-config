@@ -4,7 +4,7 @@ local sys_reqr = g.sys_reqr
 local M = {
   'https://github.com/ibhagwan/fzf-lua',
   branch = 'main',
-  commit = '22f0bbd3140a8a3b34fec75e5a640513ca6d4ce3',
+  commit = 'eabc3960f3b6748f4d799ab7d5774538b5150f4c',
   enabled = sys_reqr.fzf_lua,
   config = function()
     local fzflua = require('fzf-lua')
