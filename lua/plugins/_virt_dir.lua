@@ -1,6 +1,6 @@
 local M = {
   "_virt_dir",
-  enabled = false,
+  enabled = true,
   virtual = true,
   lazy = false,
   priority = 900,
@@ -23,21 +23,9 @@ local M = {
       group = augroup,
       pattern = 'DirReadPost',
       callback = function(args)
+        vim.opt_local.buflisted = false
         cmd([[silent keeppatterns sort i | silent keeppatterns sort ,^.*[^/]$, ri]])
         api.nvim_buf_set_lines(args.buf, 0, 0, true, { "../" })
-
-        vim.defer_fn(
-          function()
-            if
-              api.nvim_buf_is_valid(args.buf)
-                and api.nvim_get_current_buf() == args.buf
-                and api.nvim_buf_line_count(args.buf) >= 2
-            then
-              api.nvim_win_set_cursor(0, { 2, 0 })
-            end
-          end,
-          10
-        )
       end,
       desc = "Sort entries, prepend ../, and set initial cursor (_virt_dir)",
     })
