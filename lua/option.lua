@@ -328,6 +328,30 @@ uc(
   { desc = "Open user configuration director (user)" }
 )
 
+km(
+  'c',
+  '%%',
+  function()
+    -- Only expand in Ex commands (not `/` or `?` search prompts)
+    if vim.fn.getcmdtype() ~= ':' then
+      return '%%'
+    end
+
+    local global_cwd = vim.fn.getcwd(-1)
+    local active_cwd = vim.fn.getcwd()
+
+    -- When :bcd or :lcd overrides the global :cd (e.g., inside dir.lua)
+    if active_cwd ~= global_cwd then
+      return vim.fn.fnameescape(global_cwd) .. '/'
+    end
+
+    -- Otherwise behave like classic vim-unimpaired `%%` (current file's directory)
+    local dir = vim.fn.expand('%:h')
+    return (dir == '.' or dir == '') and '' or (vim.fn.fnameescape(dir) .. '/')
+  end,
+  { expr = true, desc = 'Expand global :cd or current buffer directory (user)' }
+)
+
 for alias, fcmd in pairs({
   C = 'Config',
   H = 'help',
