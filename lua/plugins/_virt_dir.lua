@@ -78,10 +78,10 @@ local M = {
       callback = function()
         if
           has_stdin
-          or fn.argc() > 0
-          or vim.tbl_contains(vim.v.argv, function(v)
-            return v:sub(1, 1) == "+"
-          end, { predicate = true })
+            or fn.argc() > 0
+            or vim.tbl_contains(vim.v.argv, function(v) return v:sub(1, 1) == "+" end,
+          { predicate = true }
+        )
         then
           return
         end
