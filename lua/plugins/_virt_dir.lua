@@ -1,5 +1,6 @@
 local M = {
   "_virt_dir",
+  enabled = false,
   virtual = true,
   lazy = false,
   priority = 900,
