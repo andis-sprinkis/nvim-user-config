@@ -120,10 +120,34 @@ return {
     end
 
     local function set_statl_bname()
+      local global_cwd = fn.getcwd(-1)
+
       for _, win in ipairs(api.nvim_list_wins()) do
         local max_width = math.floor(api.nvim_win_get_width(win) * 0.5)
-        local name = fn.fnamemodify(api.nvim_buf_get_name(fn.getwininfo(win)[1].bufnr), ':.')
-        if #name > max_width then name = '...' .. name:sub(-max_width) end
+        local buf = api.nvim_win_get_buf(win)
+        local raw_name = api.nvim_buf_get_name(buf)
+        local name
+
+        if raw_name == '' then
+          name = ''
+        elseif bo[buf].filetype == 'directory' then
+          local clean_path = raw_name:gsub('/+$', '')
+          local rel = vim.fs.relpath(global_cwd, clean_path)
+          if rel == '.' then
+            name = ''
+          elseif rel then
+            name = rel .. '/'
+          else
+            name = raw_name
+          end
+        else
+          name = fn.fnamemodify(raw_name, ':.')
+        end
+
+        if #name > max_width then
+          name = '...' .. name:sub(-max_width)
+        end
+
         w[win].statl_bname = name
       end
     end
@@ -175,6 +199,7 @@ return {
         'BufEnter',
         'BufWinEnter',
         'BufWritePost',
+        'DirChanged',
         'OptionSet',
         'VimResized',
         'WinEnter',
