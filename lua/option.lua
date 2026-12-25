@@ -69,7 +69,7 @@ vim.cmd("packadd nvim.undotree")
 
 cmd.aunmenu("PopUp.How-to\\ disable\\ mouse")
 cmd.amenu("PopUp.-2-", "<Nop>")
-cmd.amenu("PopUp.Up\\ directory", "<Plug>(dirvish_up)")
+cmd.amenu("PopUp.Up\\ directory", "<Plug>(nvim-dir-up)")
 cmd.amenu("PopUp.-3-", "<Nop>")
 cmd.amenu("PopUp.Horizontal\\ split", ":split<cr>")
 cmd.amenu("PopUp.Vertical\\ split", ":vsplit<cr>")
@@ -138,12 +138,15 @@ km(
   { desc = "Navigate to the window the mouse cursor is in (user)" }
 )
 
+local augroup = api.nvim_create_augroup("options_user", { clear = true })
+
 ac(
   'VimEnter',
   {
     callback = function()
       pcall(function() cmd.cd('%:p:h') end)
     end,
+    group = augroup,
     desc = "Change the current directory to the current file directory (user)"
   }
 )
@@ -152,6 +155,7 @@ ac(
   'VimResized',
   {
     command = "wincmd =",
+    group = augroup,
     desc = "Make all windows equally high and wide (user)"
   }
 )
@@ -166,6 +170,7 @@ ac(
       optl.statuscolumn = ''
       cmd.startinsert()
     end,
+    group = augroup,
     desc = "Set local options and start in insert mode (user)"
   }
 )
@@ -178,6 +183,7 @@ ac(
       vim.keymap.del('n', 'j', { buffer = 0 })
       vim.keymap.del('n', 'k', { buffer = 0 })
     end,
+    group = augroup,
     desc = "Remove the man.lua default j, k bindings (user)"
   }
 )
@@ -190,6 +196,7 @@ ac(
       optl.number = true
       optl.relativenumber = true
     end,
+    group = augroup,
     desc = "Enable 'number' and 'relativenumber' local options (user)"
   }
 )
@@ -201,6 +208,7 @@ ac(
     callback = function()
       optl.expandtab = false
     end,
+    group = augroup,
     desc = "Disable 'expandtab' local option (user)"
   }
 )
@@ -212,6 +220,7 @@ ac(
     callback = function()
       optl.formatoptions:append 'r'
     end,
+    group = augroup,
     desc = "Extend 'formatoptions' with 'r' (user)"
   }
 )
@@ -223,6 +232,7 @@ ac(
     callback = function()
       vim.highlight.on_yank({ timeout = 170 })
     end,
+    group = augroup,
     desc = "Highlight text yank (user)"
   }
 )
@@ -241,6 +251,7 @@ ac(
 
       b.largef = false
     end,
+    group = augroup,
     desc = "Determine if the current file is large (user)"
   }
 )
@@ -251,6 +262,7 @@ ac(
     callback = function()
       optl.ro = false
     end,
+    group = augroup,
     desc = "Disable 'ro' local option (user)"
   }
 )
@@ -271,6 +283,7 @@ ac(
         fn.mkdir(dir, 'p')
       end
     end,
+    group = augroup,
     desc = "Create nested directories for the current file (user)"
   }
 )

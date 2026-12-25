@@ -1,11 +1,12 @@
 local M = {
-  -- enabled = false,
+  enabled = false,
   'https://github.com/justinmk/vim-dirvish',
   branch = 'master',
   commit = '4cbf39ce024c57f700c4d5502cc172ea91d69360',
   config = function()
     local km = vim.keymap.set
     local ac = vim.api.nvim_create_autocmd
+    local augroup = vim.api.nvim_create_augroup("vim_dirvish_user", { clear = true })
 
     function _G.dirvish_mode()
       vim.cmd [[sort i | sort ,^.*[^/]$, ri]]
@@ -43,6 +44,7 @@ local M = {
           km('n', '?', '?\\c\\ze[^/]*[/]\\=$<Home><Right><Right>',
             { desc = "Search backward (vim-dirvish)", buffer = true })
         end,
+        group = augroup,
         desc = "TODO DESC (user)"
       }
     )
@@ -55,6 +57,7 @@ local M = {
         callback = function()
           has_stdin = true
         end,
+        group = augroup,
         desc = "TODO DESC (user)"
       }
     )
@@ -77,6 +80,7 @@ local M = {
 
           vim.cmd.Dirvish()
         end,
+        group = augroup,
         desc = "TODO DESC (user)"
       }
     )

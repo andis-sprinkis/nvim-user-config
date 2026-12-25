@@ -16,6 +16,8 @@ local M = {
       }
     }
 
+    local augroup = vim.api.nvim_create_augroup("nvim_colorizer_user", { clear = true })
+
     local ac = vim.api.nvim_create_autocmd
 
     ac({ 'BufRead' }, {
@@ -24,6 +26,7 @@ local M = {
           vim.cmd("ColorizerDetachFromBuffer")
         end
       end,
+      group = augroup,
       desc = "Detach nvim-colorizer from large buffer (nvim-colorizer)"
     })
   end

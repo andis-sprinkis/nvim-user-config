@@ -12,6 +12,8 @@ local M = {
 
     local ft_ignore_git = { 'lazy', 'mason', 'man', 'help', 'qf' }
 
+    local augroup = vim.api.nvim_create_augroup("gitsigns_nvim_user", { clear = true })
+
     api.nvim_create_autocmd(
       {
         'BufEnter',
@@ -43,6 +45,7 @@ local M = {
 
           b.statl_git = g.gitsigns_head and g.gitsigns_head or nil
         end,
+        group = augroup,
         desc = "Update the statusline Git status variable from gitsigns (gitsigns, statusline)"
       }
     )

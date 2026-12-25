@@ -10,6 +10,7 @@ return {
     local g = vim.g
     local o = vim.opt
     local wo = vim.wo
+    local augroup = api.nvim_create_augroup("_virt_statusline", { clear = true })
     local ac = api.nvim_create_autocmd
 
     -- nvim 0.12.0:
@@ -59,7 +60,7 @@ return {
       b.statl_largef = b.largef and largef_msg or ''
     end
 
-    local ft_ignore_encfmt = { 'dirvish', 'futigive', 'lazy', 'mason', 'man', 'help', 'qf' }
+    local ft_ignore_encfmt = { 'dirvish', 'directory', 'futigive', 'lazy', 'mason', 'man', 'help', 'qf' }
 
     local function set_statl_encfmt()
       if vim.bo.buftype ~= ''
@@ -135,6 +136,7 @@ return {
       },
       {
         callback = set_statl_largef,
+        group = augroup,
         desc = "TODO DESC (user)"
       }
     )
@@ -146,6 +148,7 @@ return {
       },
       {
         callback = set_statl_mimeft,
+        group = augroup,
         desc = "TODO DESC (user)"
       }
     )
@@ -162,6 +165,7 @@ return {
       },
       {
         callback = set_statl_encfmt,
+        group = augroup,
         desc = "TODO DESC (user)"
       }
     )
@@ -179,22 +183,38 @@ return {
       },
       {
         callback = set_statl_bname,
+        group = augroup,
         desc = "TODO DESC (user)"
       }
     )
 
-    ac({ 'BufWinEnter', 'WinEnter', 'FocusGained' }, {
-      callback = function()
-        if (api.nvim_win_get_config(0).relative == '') then wo.statusline = statl_focused end
-      end,
-      desc = "TODO DESC (user)"
-    })
+    ac(
+      {
+        'BufWinEnter',
+        'WinEnter',
+        'FocusGained',
+      },
+      {
+        callback = function()
+          if (api.nvim_win_get_config(0).relative == '') then wo.statusline = statl_focused end
+        end,
+        group = augroup,
+        desc = "TODO DESC (user)"
+      }
+    )
 
-    ac({ 'WinLeave', 'FocusLost' }, {
-      callback = function()
-        if (api.nvim_win_get_config(0).relative == '') then wo.statusline = statl_unfocused end
-      end,
-      desc = "TODO DESC (user)"
-    })
+    ac(
+      {
+        'WinLeave',
+        'FocusLost',
+      },
+      {
+        callback = function()
+          if (api.nvim_win_get_config(0).relative == '') then wo.statusline = statl_unfocused end
+        end,
+        group = augroup,
+        desc = "TODO DESC (user)"
+      }
+    )
   end
 }

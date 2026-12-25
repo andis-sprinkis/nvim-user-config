@@ -9,6 +9,7 @@ local M = {
     local api = vim.api
     local uc = api.nvim_create_user_command
     local ac = api.nvim_create_autocmd
+    local augroup = vim.api.nvim_create_augroup("_virt_lf", { clear = true })
     local fn = vim.fn
     local cmd = vim.cmd
 
@@ -38,6 +39,7 @@ local M = {
               api.nvim_win_resize(win, api.nvim_get_option_value("columns", {}),
                 api.nvim_get_option_value("lines", {}) - 1)
             end,
+            group = augroup,
             desc = "TODO DESC (user)"
           }
         )

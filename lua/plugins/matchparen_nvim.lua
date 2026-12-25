@@ -5,6 +5,8 @@ local M = {
   config = function()
     require("matchparen").setup()
 
+    local augroup = vim.api.nvim_create_augroup("matchparen_nvim_user", { clear = true })
+
     vim.api.nvim_create_autocmd(
       'BufRead',
       {
@@ -15,6 +17,7 @@ local M = {
             vim.cmd("MatchParenEnable")
           end
         end,
+        group = augroup,
         desc = "TODO DESC (user)"
       }
     )

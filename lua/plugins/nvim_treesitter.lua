@@ -105,6 +105,8 @@ local M = {
 
     local api = vim.api
 
+    local augroup = api.nvim_create_augroup("nvim_treesitter_user", { clear = true })
+
     api.nvim_create_autocmd(
       'FileType', {
         pattern = ft,
@@ -118,6 +120,7 @@ local M = {
 
           vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
         end,
+        group = augroup,
         desc = "Initialize nvim-treesitter (nvim-treesitter)"
       }
     )

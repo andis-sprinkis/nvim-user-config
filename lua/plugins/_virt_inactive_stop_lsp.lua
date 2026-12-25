@@ -7,6 +7,8 @@ local M = {
     -- Stopping LSP clients when the application is inactive for some time.
     -- Adapted from https://github.com/Zeioth/garbage-day.nvim (license: GPL-3).
 
+    local augroup = vim.api.nvim_create_augroup("_virt_inactive_stop_lsp", { clear = true })
+
     local excluded_lsp_clients = { "null-ls", "jdtls", "marksman", "lua_ls" }
     local lsp_start_focus_delay = 1000      -- ms
     local lsp_start_retries = 3             -- times
@@ -52,6 +54,7 @@ local M = {
           )
         )
       end,
+      group = augroup,
       desc = "TODO DESC (user)"
     })
 
@@ -98,6 +101,7 @@ local M = {
           lsp_start_focus_delay
         )
       end,
+      group = augroup,
       desc = "TODO DESC (user)"
     })
     --
