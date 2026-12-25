@@ -229,11 +229,19 @@ ac(
   'TextYankPost',
   {
     pattern = '*',
-    callback = function()
-      vim.highlight.on_yank({ timeout = 170 })
-    end,
+    callback = function() vim.hl.hl_op({ higroup = 'Visual', timeout = 230 }) end,
     group = augroup,
     desc = "Highlight text yank (user)"
+  }
+)
+
+ac(
+  'TextPutPost',
+  {
+    pattern = '*',
+    callback = function() vim.hl.hl_op({ higroup = 'Visual', timeout = 230 }) end,
+    group = augroup,
+    desc = "Highlight text put (user)"
   }
 )
 
