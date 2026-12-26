@@ -41,6 +41,11 @@ local M = {
         )
 
         km(
+          'n', '<2-LeftMouse>', '<Plug>(nvim-dir-open)',
+          { desc = "Open file or directory at mouse click (_virt_dir)", silent = true, nowait = true, buffer = true }
+        )
+
+        km(
           'n', '=', '<Plug>(nvim-dir-open)',
           { desc = "Open file or directory at cursor (_virt_dir)", silent = true, nowait = true, buffer = true }
         )
