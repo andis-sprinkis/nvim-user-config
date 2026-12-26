@@ -49,6 +49,36 @@ local M = {
           'n', '-', '<Plug>(nvim-dir-up)',
           { desc = "Go up a directory (_virt_dir)", silent = true, nowait = true, buffer = true }
         )
+
+        local function yank_path(relative)
+          local dir = fn.fnamemodify(api.nvim_buf_get_name(0), ':p')
+          local entry = api.nvim_get_current_line()
+          local path = fn.fnamemodify(dir .. entry, ':p')
+          local is_dir = path:sub(-1) == "/"
+
+          if relative then
+            path = vim.fs.relpath(fn.getcwd(-1, -1), path) or path
+            if is_dir and path:sub(-1) ~= "/" then
+              path = path .. "/"
+            end
+          end
+
+          fn.setreg('+', path)
+          fn.setreg('"', path)
+          vim.notify("Copied: " .. path)
+        end
+
+        km(
+          'n', 'y',
+          function() yank_path(false) end,
+          { desc = "Copy absolute path at cursor (_virt_dir)", silent = true, nowait = true, buffer = true }
+        )
+
+        km(
+          'n', 'Y',
+          function() yank_path(true) end,
+          { desc = "Copy path relative to :cd (_virt_dir)", silent = true, nowait = true, buffer = true }
+        )
       end,
       desc = "Configure buffer-local mappings (_virt_dir)",
     })
