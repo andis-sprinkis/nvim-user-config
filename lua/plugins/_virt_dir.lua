@@ -3,7 +3,6 @@ local M = {
   enabled = true,
   virtual = true,
   lazy = false,
-  priority = 900,
   config = function()
     local api = vim.api
     local ac = api.nvim_create_autocmd

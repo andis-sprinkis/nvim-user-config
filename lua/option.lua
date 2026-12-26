@@ -94,8 +94,6 @@ km('n', '<leader>l', '<C-w>l', { desc = "Move cursor to window left of current o
 km('n', '<leader>h', '<C-w>h', { desc = "Move cursor to window right of current one (user)" })
 km('n', '<leader>u', require('undotree').open, { desc = "Open undotree (user)" })
 
--- km('n', '<leader>-', '<Plug>(nvim-dir-up)', { desc = "Open parent directory (user)" })
-
 km(
   'n',
   '<Esc>',
@@ -300,7 +298,9 @@ ac(
 uc(
   'CopyLocRel',
   function()
-    fn.setreg('+', fn.expand('%:.') .. ':' .. fn.line('.') .. ':' .. fn.col('.') .. '\n')
+    local output = fn.expand('%:.') .. ':' .. fn.line('.') .. ':' .. fn.col('.') .. '\n'
+    fn.setreg('"', output)
+    fn.setreg('+', output)
   end,
   { desc = "Write the relative file path, line and column number into the '+' selection register (user)" }
 )
@@ -308,7 +308,9 @@ uc(
 uc(
   'CopyLocAbs',
   function()
-    fn.setreg('+', fn.expand('%:p') .. ':' .. fn.line('.') .. ':' .. fn.col('.') .. '\n')
+    local output = fn.expand('%:p') .. ':' .. fn.line('.') .. ':' .. fn.col('.') .. '\n'
+    fn.setreg('"', output)
+    fn.setreg('+', output)
   end,
   { desc = "Write the absolute file path, line and column number into the '+' selection register (user)" }
 )
