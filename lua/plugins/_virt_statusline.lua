@@ -39,7 +39,7 @@ return {
     local largef_msg = '[Size >' .. g.maxfsize_kb .. 'K]'
 
     local function set_statl_largef()
-      if vim.bo.buftype ~= '' and vim.bo.buftype ~= 'help' then
+      if bo.buftype ~= '' and bo.buftype ~= 'help' then
         b.statl_largef = nil
         return
       end
@@ -47,17 +47,15 @@ return {
       b.statl_largef = b.largef and largef_msg or ''
     end
 
-    local ft_ignore_encfmt = { 'dirvish', 'directory', 'futigive', 'lazy', 'mason', 'man', 'help', 'qf' }
+    local ft_ignore_encfmt = { 'directory', 'futigive', 'lazy', 'mason', 'man', 'help', 'qf' }
 
     local function set_statl_encfmt()
-      if vim.bo.buftype ~= ''
-          or vim.tbl_contains(ft_ignore_encfmt, bo.ft)
-      then
+      if bo.buftype ~= '' or vim.tbl_contains(ft_ignore_encfmt, bo.ft) then
         b.statl_encfmt = nil
         return
       end
 
-      local enc = bo.fileencoding and bo.fileencoding or o.encoding
+      local enc = bo.fileencoding ~= '' and bo.fileencoding or o.encoding:get()
       local fmt = bo.fileformat
 
       local msg = {}
@@ -70,40 +68,67 @@ return {
         msg[#msg + 1] = '[' .. fmt .. ']'
       end
 
-      if #msg > 0 then
-        b.statl_encfmt = table.concat(msg, ' ')
-        return
-      end
-
-      b.statl_encfmt = nil
+      b.statl_encfmt = #msg > 0 and table.concat(msg, ' ') or nil
     end
 
-    local function set_statl_mimeft()
-      if bo.filetype and bo.filetype ~= '' then
-        b.statl_mimeft = bo.filetype
+    local function set_statl_mimeft(args)
+      local buf = args and args.buf or api.nvim_get_current_buf()
+
+      if not api.nvim_buf_is_valid(buf) then
         return
       end
 
-      if bo.buftype ~= '' then
-        b.statl_mimeft = nil
+      if bo[buf].filetype and bo[buf].filetype ~= '' then
+        b[buf].statl_mimeft = bo[buf].filetype
         return
       end
 
-      local fname = fn.expand('%:p')
-
-      if (fname == '') or (not vim.uv.fs_stat(fname)) then
-        b.statl_mimeft = nil
+      if bo[buf].buftype ~= '' then
+        b[buf].statl_mimeft = nil
         return
       end
 
-      local cmd_mime_output = fn.system({ 'file', '--mime-type', '--brief', fname })
+      local fname = api.nvim_buf_get_name(buf)
 
-      if (vim.v.shell_error ~= 0) then
-        b.statl_mimeft = nil
+      if fname == '' then
+        b[buf].statl_mimeft = nil
         return
       end
 
-      b.statl_mimeft = fn.trim(cmd_mime_output)
+      vim.uv.fs_stat(fname, function(stat_err, stat)
+        if stat_err or not stat then
+          vim.schedule(function()
+            if api.nvim_buf_is_valid(buf) then
+              b[buf].statl_mimeft = nil
+            end
+          end)
+          return
+        end
+
+        vim.system(
+          { 'file', '--mime-type', '--brief', fname },
+          { text = true },
+          function(obj)
+            vim.schedule(function()
+              if not api.nvim_buf_is_valid(buf) then
+                return
+              end
+
+              if bo[buf].filetype ~= '' then
+                b[buf].statl_mimeft = bo[buf].filetype
+                return
+              end
+
+              if obj.code == 0 and obj.stdout then
+                b[buf].statl_mimeft = vim.trim(obj.stdout)
+                vim.cmd.redrawstatus()
+              else
+                b[buf].statl_mimeft = nil
+              end
+            end)
+          end
+        )
+      end)
     end
 
     local function set_statl_bname()
@@ -143,24 +168,24 @@ return {
       {
         'BufReadPre',
         'BufWritePost',
-        'FileChangedShellPost'
+        'FileChangedShellPost',
       },
       {
         callback = set_statl_largef,
         group = augroup,
-        desc = "TODO DESC (user)"
+        desc = 'Update large file warning indicator in statusline (_virt_statusline)',
       }
     )
 
     ac(
       {
         'BufWinEnter',
-        'FileType'
+        'FileType',
       },
       {
         callback = set_statl_mimeft,
         group = augroup,
-        desc = "TODO DESC (user)"
+        desc = 'Update filetype or MIME type indicator in statusline asynchronously (_virt_statusline)',
       }
     )
 
@@ -172,12 +197,12 @@ return {
         'BufWritePost',
         'FileChangedShellPost',
         'FileType',
-        'VimResume'
+        'VimResume',
       },
       {
         callback = set_statl_encfmt,
         group = augroup,
-        desc = "TODO DESC (user)"
+        desc = 'Update non-UTF8 encoding and non-Unix line ending indicators in statusline (_virt_statusline)',
       }
     )
 
@@ -187,8 +212,6 @@ return {
         'BufWinEnter',
         'BufWritePost',
         'DirChanged',
-        'OptionSet',
-        'VimResized',
         'WinEnter',
         'WinNew',
         'WinResized',
@@ -196,7 +219,7 @@ return {
       {
         callback = set_statl_bname,
         group = augroup,
-        desc = "TODO DESC (user)"
+        desc = 'Update truncated relative buffer names across all windows (_virt_statusline)',
       }
     )
 
@@ -208,10 +231,12 @@ return {
       },
       {
         callback = function()
-          if (api.nvim_win_get_config(0).relative == '') then wo.statusline = statl_focused end
+          if api.nvim_win_get_config(0).relative == '' then
+            wo.statusline = statl_focused
+          end
         end,
         group = augroup,
-        desc = "TODO DESC (user)"
+        desc = 'Set focused statusline highlight for active non-floating window (_virt_statusline)',
       }
     )
 
@@ -222,11 +247,13 @@ return {
       },
       {
         callback = function()
-          if (api.nvim_win_get_config(0).relative == '') then wo.statusline = statl_unfocused end
+          if api.nvim_win_get_config(0).relative == '' then
+            wo.statusline = statl_unfocused
+          end
         end,
         group = augroup,
-        desc = "TODO DESC (user)"
+        desc = 'Set unfocused statusline highlight for inactive non-floating window (_virt_statusline)',
       }
     )
-  end
+  end,
 }

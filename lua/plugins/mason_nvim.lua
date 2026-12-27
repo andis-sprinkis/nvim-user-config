@@ -265,7 +265,7 @@ local M = {
     -- })
     --
 
-    local ft_ignore_lsp = { 'dirvish', 'directory', 'futigive', 'lazy', 'mason', 'man', 'help', 'qf', '' }
+    local ft_ignore_lsp = { 'directory', 'futigive', 'lazy', 'mason', 'man', 'help', 'qf', '' }
     local lsp_severity = { { 1, 'E' }, { 2, 'W' }, { 3, 'I' }, { 4, 'H' } }
 
     api.nvim_create_autocmd(

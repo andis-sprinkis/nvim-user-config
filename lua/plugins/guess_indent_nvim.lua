@@ -5,7 +5,6 @@ local M = {
   config = function()
     require('guess-indent').setup {
       filetype_exclude = {
-        "dirvish",
         "directory",
         "fugitive",
         "help",
