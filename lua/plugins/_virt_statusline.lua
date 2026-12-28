@@ -146,7 +146,7 @@ return {
           local clean_path = raw_name:gsub('/+$', '')
           local rel = vim.fs.relpath(global_cwd, clean_path)
           if rel == '.' then
-            name = ''
+            name = raw_name
           elseif rel then
             name = rel .. '/'
           else
