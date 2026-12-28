@@ -7,6 +7,9 @@ return {
     local km = vim.keymap.set
     local o = vim.o
 
+    local v_speed = 1.0 -- Vertical scroll multiplier (e.g. 0.5 = half speed, 2.0 = double speed)
+    local h_speed = 2.0 -- Horizontal scroll multiplier (2.0 compensates for character aspect ratio)
+
     local drag_start = nil
     local prev_opts = nil
 
@@ -56,6 +59,8 @@ return {
       drag_start = {
         row = pos.screenrow,
         col = pos.screencol,
+        rem_row = 0,
+        rem_col = 0,
         winid = pos.winid,
       }
     end, { silent = true, desc = "Start 2D mouse drag scroll (_virt_mouse_drag)" })
@@ -64,22 +69,34 @@ return {
       if not drag_start or not api.nvim_win_is_valid(drag_start.winid) then return end
 
       local pos = vim.fn.getmousepos()
-      local row_diff = pos.screenrow - drag_start.row
-      local col_diff = pos.screencol - drag_start.col
+      local raw_row_diff = pos.screenrow - drag_start.row
+      local raw_col_diff = pos.screencol - drag_start.col
       local is_wrapped = vim.wo[drag_start.winid].wrap
 
       api.nvim_win_call(drag_start.winid, function()
-        if row_diff ~= 0 then
-          local v_cmd = row_diff > 0 and "\25" or "\5"
-          vim.cmd("normal! " .. math.abs(row_diff) .. v_cmd)
+        if raw_row_diff ~= 0 then
+          local scaled_row = drag_start.rem_row + (raw_row_diff * v_speed)
+          local v_steps = scaled_row > 0 and math.floor(scaled_row) or math.ceil(scaled_row)
+          drag_start.rem_row = scaled_row - v_steps
           drag_start.row = pos.screenrow
+
+          if v_steps ~= 0 then
+            local v_cmd = v_steps > 0 and "\25" or "\5"
+            vim.cmd("normal! " .. math.abs(v_steps) .. v_cmd)
+          end
         end
 
         -- Only execute horizontal scroll when wrap is disabled in the target window
-        if not is_wrapped and col_diff ~= 0 then
-          local h_cmd = col_diff > 0 and "zh" or "zl"
-          vim.cmd("normal! " .. math.abs(col_diff) .. h_cmd)
+        if not is_wrapped and raw_col_diff ~= 0 then
+          local scaled_col = drag_start.rem_col + (raw_col_diff * h_speed)
+          local h_steps = scaled_col > 0 and math.floor(scaled_col) or math.ceil(scaled_col)
+          drag_start.rem_col = scaled_col - h_steps
           drag_start.col = pos.screencol
+
+          if h_steps ~= 0 then
+            local h_cmd = h_steps > 0 and "zh" or "zl"
+            vim.cmd("normal! " .. math.abs(h_steps) .. h_cmd)
+          end
         end
       end)
     end, { silent = true, desc = "2D scroll via mouse drag (_virt_mouse_drag)" })
