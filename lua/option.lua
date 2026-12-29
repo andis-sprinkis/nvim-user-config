@@ -88,10 +88,10 @@ km('n', '<C-A-j>', function() cmd.resize('+2') end, { desc = "Increase window si
 km('n', '<C-A-k>', function() cmd.resize('-2') end, { desc = "Decrease window size (resize) (user)" })
 km('n', '<C-A-l>', function() cmd('vertical resize +4') end, { desc = "Increase window size (vertical resize) (user)" })
 km('n', '<C-A-h>', function() cmd('vertical resize -4') end, { desc = "Decrease window size (vertical resize) (user)" })
-km('n', '<leader>j', '<C-w>j', { desc = "Move cursor to window above current one (user)" })
-km('n', '<leader>k', '<C-w>k', { desc = "Move cursor to window below current one (user)" })
-km('n', '<leader>l', '<C-w>l', { desc = "Move cursor to window left of current one (user)" })
-km('n', '<leader>h', '<C-w>h', { desc = "Move cursor to window right of current one (user)" })
+km('n', '<leader>j', '<C-w>j', { desc = "Move cursor to window below current one (user)" })
+km('n', '<leader>k', '<C-w>k', { desc = "Move cursor to window above current one (user)" })
+km('n', '<leader>l', '<C-w>l', { desc = "Move cursor to window right of current one (user)" })
+km('n', '<leader>h', '<C-w>h', { desc = "Move cursor to window left of current one (user)" })
 km('n', '<leader>u', require('undotree').open, { desc = "Open undotree (user)" })
 
 km(
@@ -251,7 +251,7 @@ ac(
 
       if ok and stats and (stats.size > g.maxfsize_b) then
         b.largef = true
-        optl.foldmethod = "expr"
+        optl.foldmethod = "manual"
         return
       end
 
