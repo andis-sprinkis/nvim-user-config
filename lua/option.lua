@@ -119,8 +119,8 @@ do
 
     -- 2. Quickfix and Location lists
     if buftype == "quickfix" then
-      local qf_title = vim.fn.getwininfo(vim.api.nvim_get_current_win())[1].loclist == 1 
-        and "Location List" or "Quickfix List"
+      local qf_title = vim.fn.getwininfo(vim.api.nvim_get_current_win())[1].loclist == 1
+          and "Location List" or "Quickfix List"
       return string.format("%s - %s", qf_title, cwd)
     end
 
