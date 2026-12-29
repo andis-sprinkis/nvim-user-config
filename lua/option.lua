@@ -103,30 +103,50 @@ do
     if vim.bo.readonly then
       flags = flags .. "[RO]"
     end
-    return flags ~= "" and (" " .. flags) or ""
+    return flags ~= "" and (flags .. " ") or ""
   end
 
   function _G.CustomTitle()
     local bufname = vim.api.nvim_buf_get_name(0)
+    local buftype = vim.bo.buftype
+    local cwd = with_trailing_slash(vim.fn.getcwd())
     local flags = get_flags()
 
-    -- Handle empty/unnamed buffers
+    -- 1. URI / URL schema buffers: [+][-][RO] scheme://...
+    if bufname:match("^[%w+.-]+://") then
+      return string.format("%s%s", flags, bufname)
+    end
+
+    -- 2. Quickfix and Location lists
+    if buftype == "quickfix" then
+      local qf_title = vim.fn.getwininfo(vim.api.nvim_get_current_win())[1].loclist == 1 
+        and "Location List" or "Quickfix List"
+      return string.format("%s - %s", qf_title, cwd)
+    end
+
+    -- 3. Scratch / prompt buffers (nofile, prompt)
+    if buftype == "nofile" or buftype == "prompt" then
+      local label = bufname ~= "" and vim.fn.fnamemodify(bufname, ":t") or "[Scratch]"
+      return string.format("%s%s - %s", flags, label, cwd)
+    end
+
+    -- 4. Empty/unnamed normal buffers
     if bufname == "" then
       if flags ~= "" then
-        return string.format("[No Name]%s - %s", flags, with_trailing_slash(vim.fn.getcwd()))
+        return string.format("%s[No Name] - %s", flags, cwd)
       end
       return format_dir(vim.fn.getcwd())
     end
 
-    -- Check if the current buffer is a directory (e.g., netrw)
+    -- 5. Standard directories (e.g., netrw)
     if vim.fn.isdirectory(bufname) == 1 then
       return format_dir(bufname)
     end
 
-    -- Format for regular files: filename.ext [+][-][RO] - /expanded/dir/path/
+    -- 6. Regular files & help docs: [+][-][RO] filename.ext - /expanded/dir/path/
     local filename = vim.fn.fnamemodify(bufname, ":t")
     local dirpath = with_trailing_slash(vim.fn.fnamemodify(bufname, ":p:h"))
-    return string.format("%s%s - %s", filename, flags, dirpath)
+    return string.format("%s%s - %s", flags, filename, dirpath)
   end
 end
 
