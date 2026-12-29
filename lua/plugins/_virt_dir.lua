@@ -69,7 +69,8 @@ local M = {
       if #paths == 1 then
         vim.notify("Copied: " .. result)
       else
-        vim.notify("Copied " .. #paths .. " paths:\n" .. result)
+        local kind = yank_relative and "relative paths" or "absolute paths"
+        vim.notify(#paths .. " lines yanked (" .. kind .. ")")
       end
     end
 
@@ -144,11 +145,11 @@ local M = {
       group = augroup,
       callback = function()
         if
-            has_stdin
+          has_stdin
             or fn.argc() > 0
             or vim.tbl_contains(vim.v.argv, function(v) return v:sub(1, 1) == "+" end,
-              { predicate = true }
-            )
+          { predicate = true }
+        )
         then
           return
         end
