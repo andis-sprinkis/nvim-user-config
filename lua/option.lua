@@ -17,7 +17,6 @@ g.exec = {}
 g.maxfsize_kb = 100
 g.maxfsize_b = 1024 * g.maxfsize_kb -- 1024 * KB
 
-g.loaded_netrwPlugin = 0
 g.mapleader = ' '
 g.maplocalleader = ' '
 o.backup = false
@@ -138,7 +137,7 @@ do
       return format_dir(vim.fn.getcwd())
     end
 
-    -- 5. Standard directories (e.g., netrw)
+    -- 5. Standard directories
     if vim.fn.isdirectory(bufname) == 1 then
       return format_dir(bufname)
     end
