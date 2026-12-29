@@ -7,7 +7,6 @@ local M = {
     local km = vim.keymap.set
     local notify = vim.notify
 
-    -- Properly anchored Lua patterns (using `.*` instead of glob `*`)
     local editor_mime = {
       '^text/.*',
       '^inode/directory$',
@@ -24,14 +23,10 @@ local M = {
       '^application/x%-awk$',
     }
 
-    local function escape_pattern(str)
-      return (str:gsub('([%^%$%(%)%%%.%[%]%*%+%-%?])', '%%%1'))
-    end
-
     local function create_uris_list(input)
       local uris_list = {}
       local hostname = uv.os_gethostname() or ''
-      local escaped_host = escape_pattern(hostname)
+      local escaped_host = vim.pesc(hostname)
       local home = fn.expand('~')
       local cwd = fn.getcwd()
       local buf_dir = fn.expand('%:p:h')
@@ -53,7 +48,7 @@ local M = {
           end
           uri = uri:gsub('^file://', '', 1)
           uri = uri:gsub('#.*', '', 1)
-          uri = uri:gsub('%?.*', '', 1) -- Escaped `?` to avoid malformed pattern error
+          uri = uri:gsub('%?.*', '', 1)
           uri = uri:gsub('%%([a-fA-F0-9][a-fA-F0-9])', function(hex)
             return string.char(tonumber(hex, 16))
           end)
