@@ -97,11 +97,11 @@ do
     if vim.bo.modified then
       flags = flags .. "[+]"
     end
-    if not vim.bo.modifiable then
-      flags = flags .. "[-]"
-    end
     if vim.bo.readonly then
       flags = flags .. "[RO]"
+    end
+    if not vim.bo.modifiable then
+      flags = flags .. "[-]"
     end
     return flags ~= "" and (flags .. " ") or ""
   end
@@ -112,7 +112,7 @@ do
     local cwd = with_trailing_slash(vim.fn.getcwd())
     local flags = get_flags()
 
-    -- 1. URI / URL schema buffers: [+][-][RO] scheme://...
+    -- 1. URI / URL schema buffers: [+][RO][-] scheme://...
     if bufname:match("^[%w+.-]+://") then
       return string.format("%s%s", flags, bufname)
     end
@@ -143,7 +143,7 @@ do
       return format_dir(bufname)
     end
 
-    -- 6. Regular files & help docs: [+][-][RO] filename.ext - /expanded/dir/path/
+    -- 6. Regular files & help docs: [+][RO][-] filename.ext - /expanded/dir/path/
     local filename = vim.fn.fnamemodify(bufname, ":t")
     local dirpath = with_trailing_slash(vim.fn.fnamemodify(bufname, ":p:h"))
     return string.format("%s%s - %s", flags, filename, dirpath)
