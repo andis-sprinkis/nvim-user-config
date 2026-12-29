@@ -52,7 +52,7 @@ o.tabstop = 2
 o.timeoutlen = 300
 o.title = true
 o.titlelen = 1000
-o.titlestring = '%t%(%M%)%( (%{expand("%:~:h")})%)%a'
+o.titlestring = [[%{%v:lua.CustomTitle()%}]]
 o.updatetime = 150
 opt.virtualedit:append 'block'
 opt.whichwrap:append '<,>,h,l'
@@ -76,6 +76,59 @@ cmd.amenu("PopUp.Vertical\\ split", ":vsplit<cr>")
 cmd.amenu("PopUp.-4-", "<Nop>")
 cmd.amenu("PopUp.Quit\\ all", "<Cmd>qa<CR>")
 cmd.amenu("PopUp.Quit", "<Cmd>q<CR>")
+
+do
+  local function with_trailing_slash(path)
+    return path:sub(-1) == "/" and path or (path .. "/")
+  end
+
+  local function format_dir(path)
+    local full_dir = vim.fn.fnamemodify(path, ":p:h")
+    if full_dir == "/" then
+      return "/"
+    end
+    local basename = vim.fn.fnamemodify(full_dir, ":t")
+    local parent = with_trailing_slash(vim.fn.fnamemodify(full_dir, ":h"))
+    return string.format("%s/ - %s", basename, parent)
+  end
+
+  local function get_flags()
+    local flags = ""
+    if vim.bo.modified then
+      flags = flags .. "[+]"
+    end
+    if not vim.bo.modifiable then
+      flags = flags .. "[-]"
+    end
+    if vim.bo.readonly then
+      flags = flags .. "[RO]"
+    end
+    return flags ~= "" and (" " .. flags) or ""
+  end
+
+  function _G.CustomTitle()
+    local bufname = vim.api.nvim_buf_get_name(0)
+    local flags = get_flags()
+
+    -- Handle empty/unnamed buffers
+    if bufname == "" then
+      if flags ~= "" then
+        return string.format("[No Name]%s - %s", flags, with_trailing_slash(vim.fn.getcwd()))
+      end
+      return format_dir(vim.fn.getcwd())
+    end
+
+    -- Check if the current buffer is a directory (e.g., netrw)
+    if vim.fn.isdirectory(bufname) == 1 then
+      return format_dir(bufname)
+    end
+
+    -- Format for regular files: filename.ext [+][-][RO] - /expanded/dir/path/
+    local filename = vim.fn.fnamemodify(bufname, ":t")
+    local dirpath = with_trailing_slash(vim.fn.fnamemodify(bufname, ":p:h"))
+    return string.format("%s%s - %s", filename, flags, dirpath)
+  end
+end
 
 -- km({ 'n', 'v' }, '=', '+')
 -- km({ 'n', 'v' }, '+', '=')
