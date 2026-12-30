@@ -214,6 +214,7 @@ return {
         'BufWritePost',
         'DirChanged',
         'QuickFixCmdPost',
+        'VimResized',
         'WinEnter',
         'WinNew',
         'WinResized',
