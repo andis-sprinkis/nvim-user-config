@@ -109,7 +109,11 @@ local M = {
     km(
       'n',
       '<leader>e',
-      function() fzflua.grep({ search = '', resume = true }) end,
+      function() fzflua.grep({
+        search = '',
+        resume = true,
+        cwd = vim.bo.ft == 'directory' and vim.fn.getcwd(-1, -1) or nil
+      }) end,
       { desc = 'Search text in files in the working directory (all) (fzf-lua)' }
     )
 
