@@ -1,5 +1,3 @@
-local fn = vim.fn
-
 local binaries = {
   cargo = "cargo",
   fzf = "fzf",
@@ -15,7 +13,7 @@ local binaries = {
 
 local exec = {}
 for key, bin in pairs(binaries) do
-  exec[key] = fn.executable(bin) == 1
+  exec[key] = vim.fn.executable(bin) == 1
 end
 
 local has_rust = exec.rustc and exec.cargo
