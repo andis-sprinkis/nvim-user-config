@@ -2,6 +2,7 @@ return {
   "_virt_statusline",
   virtual = true,
   config = function()
+    vim.g.qf_disable_statusline = 1
     local api = vim.api
     local b = vim.b
     local w = vim.w
@@ -135,7 +136,12 @@ return {
         local raw_name = api.nvim_buf_get_name(buf)
         local name
 
-        if raw_name == '' then
+        if bo[buf].filetype == 'qf' then
+          local wininfo = fn.getwininfo(win)[1]
+          local is_loclist = wininfo and wininfo.loclist == 1
+          local list = is_loclist and fn.getloclist(win, { title = 1 }) or fn.getqflist({ title = 1 })
+          name = (list and list.title) or ''
+        elseif raw_name == '' then
           name = ''
         elseif bo[buf].filetype == 'directory' then
           local clean_path = raw_name:gsub('/+$', '')
@@ -207,6 +213,7 @@ return {
         'BufWinEnter',
         'BufWritePost',
         'DirChanged',
+        'QuickFixCmdPost',
         'WinEnter',
         'WinNew',
         'WinResized',
