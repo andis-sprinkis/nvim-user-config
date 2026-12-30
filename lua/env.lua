@@ -33,6 +33,5 @@ local sys_reqr = {
 }
 
 return {
-  exec = exec,
   sys_reqr = sys_reqr,
 }
