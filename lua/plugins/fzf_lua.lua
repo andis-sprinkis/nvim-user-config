@@ -1,11 +1,10 @@
-local g = vim.g
-local sys_reqr = g.sys_reqr
+local env = require("env")
 
 local M = {
   'https://github.com/ibhagwan/fzf-lua',
   branch = 'main',
   commit = 'eabc3960f3b6748f4d799ab7d5774538b5150f4c',
-  enabled = sys_reqr.fzf_lua,
+  enabled = env.sys_reqr.fzf_lua,
   config = function()
     local fzflua = require('fzf-lua')
 

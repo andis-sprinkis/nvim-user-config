@@ -1,11 +1,11 @@
-local sys_reqr = vim.g.sys_reqr
 local lsp = vim.lsp
+local env = require("env")
 
 local M = {
   'https://github.com/mason-org/mason.nvim',
   branch = 'main',
   commit = '2a6940af80375532e5e9e7c1f2fc6319a1b7a69d',
-  enabled = sys_reqr.lsp_plugins,
+  enabled = env.sys_reqr.lsp_plugins,
   init = function()
     vim.lsp.log.set_level("OFF")
   end,
@@ -45,8 +45,8 @@ local M = {
       'yamlls@2.0.0',
     }
 
-    if sys_reqr.lsp_neocmake then table.insert(lsp_servers, 'neocmake@v0.10.2') end
-    if sys_reqr.lsp_asm then table.insert(lsp_servers, 'asm_lsp@0.10.1') end
+    if env.sys_reqr.lsp_neocmake then table.insert(lsp_servers, 'neocmake@v0.10.2') end
+    if env.sys_reqr.lsp_asm then table.insert(lsp_servers, 'asm_lsp@0.10.1') end
 
     local linters_formatters = {
       'asmfmt@v1.3.2',

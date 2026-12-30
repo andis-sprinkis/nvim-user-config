@@ -1,10 +1,12 @@
+local env = require("env")
+
 local M = {
   'https://github.com/nvim-treesitter/nvim-treesitter',
   branch = 'main',
   commit = 'bd2f04e914c14758628908b07439165861055615',
   lazy = false,
   build = ':TSUpdate',
-  enabled = vim.g.sys_reqr.nvim_treesitter,
+  enabled = env.sys_reqr.nvim_treesitter,
   config = function()
     -- https://github.com/nvim-treesitter/nvim-treesitter/tree/main/runtime/queries
     -- https://github.com/nvim-treesitter/nvim-treesitter/blob/main/plugin/filetypes.lua

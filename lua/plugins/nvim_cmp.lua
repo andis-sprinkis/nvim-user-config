@@ -1,5 +1,4 @@
-local g = vim.g
-local sys_reqr = g.sys_reqr
+local env = require("env")
 
 local M = {
   'https://github.com/hrsh7th/nvim-cmp',
@@ -246,13 +245,13 @@ local M = {
       'https://github.com/lukas-reineke/cmp-rg',
       branch = 'master',
       commit = '70a43543f61b6083ba9c3b7deb9ccee671410ac6',
-      enabled = sys_reqr.cmp_rg,
+      enabled = env.sys_reqr.cmp_rg,
     },
     {
       'https://github.com/andersevenrud/cmp-tmux',
       branch = 'main',
       commit = 'd4ae7a4f1358d3ced37b61e0cebc48ac9ab397ea',
-      enabled = sys_reqr.cmp_tmux
+      enabled = env.sys_reqr.cmp_tmux
     },
   },
   event = { "InsertEnter", "CmdlineEnter" },

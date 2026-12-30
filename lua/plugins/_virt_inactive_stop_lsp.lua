@@ -1,7 +1,9 @@
+local env = require("env")
+
 local M = {
   "_virt_inactive_stop_lsp",
   virtual = true,
-  enabled = vim.g.sys_reqr.lsp_plugins,
+  enabled = env.sys_reqr.lsp_plugins,
   event = "VeryLazy",
   config = function()
     -- Stopping LSP clients when the application is inactive for some time.

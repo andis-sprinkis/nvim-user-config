@@ -1,6 +1,8 @@
+local env = require("env")
+
 local M = {
   "_virt_lf",
-  enabled = vim.g.sys_reqr.lf,
+  enabled = env.sys_reqr.lf,
   virtual = true,
   cmd = { "Lf" },
   config = function()
