@@ -9,20 +9,16 @@ return {
     local fn = vim.fn
     local g = vim.g
     local o = vim.opt
-    local wo = vim.wo
     local augroup = api.nvim_create_augroup("_virt_statusline", { clear = true })
     local ac = api.nvim_create_autocmd
 
-    local p1 =
+    local statl =
         '%#StatusLineNC#'
         .. '%('
         .. '%( ' .. "%{exists('b:statl_git')?b:statl_git:''}" .. '%)' -- ./gitsigns_nvim.lua
         .. '%( ' .. "%{exists('b:statl_lsp')?b:statl_lsp:''}" .. '%)' -- ./mason_nvim.lua
         .. ' %)'
-        .. '%#StatusLine'
-
-    local p2 =
-        '#'
+        .. '%*'
         .. '%='
         .. '%( ' .. "%{exists('w:statl_bname')?w:statl_bname:''}" .. ' %)'
         .. '%=%#StatusLineNC#'
@@ -33,8 +29,7 @@ return {
         .. '%3c %2l/%-L %3p%%'
         .. ' %)'
 
-    local statl_focused = p1 .. p2
-    local statl_unfocused = p1 .. 'NC' .. p2
+    o.statusline = statl
 
     local largef_msg = '[Size >' .. g.maxfsize_kb .. 'K]'
 
@@ -47,7 +42,7 @@ return {
       b.statl_largef = b.largef and largef_msg or ''
     end
 
-    local ft_ignore_encfmt = { 'directory', 'futigive', 'lazy', 'mason', 'man', 'help', 'qf' }
+    local ft_ignore_encfmt = { 'directory', 'fugitive', 'lazy', 'mason', 'man', 'help', 'qf' }
 
     local function set_statl_encfmt()
       if bo.buftype ~= '' or vim.tbl_contains(ft_ignore_encfmt, bo.ft) then
@@ -223,37 +218,26 @@ return {
       }
     )
 
-    ac(
-      {
-        'BufWinEnter',
-        'WinEnter',
-        'FocusGained',
-      },
-      {
-        callback = function()
-          if api.nvim_win_get_config(0).relative == '' then
-            wo.statusline = statl_focused
-          end
-        end,
-        group = augroup,
-        desc = 'Set focused statusline highlight for active non-floating window (_virt_statusline)',
-      }
-    )
+    local saved_statusline_hl
 
-    ac(
-      {
-        'WinLeave',
-        'FocusLost',
-      },
-      {
-        callback = function()
-          if api.nvim_win_get_config(0).relative == '' then
-            wo.statusline = statl_unfocused
-          end
-        end,
-        group = augroup,
-        desc = 'Set unfocused statusline highlight for inactive non-floating window (_virt_statusline)',
-      }
-    )
+    ac('FocusLost', {
+      group = augroup,
+      desc = 'Dim active statusline when terminal loses focus (_virt_statusline)',
+      callback = function()
+        saved_statusline_hl = api.nvim_get_hl(0, { name = 'StatusLine', link = true })
+        api.nvim_set_hl(0, 'StatusLine', { link = 'StatusLineNC' })
+      end,
+    })
+
+    ac('FocusGained', {
+      group = augroup,
+      desc = 'Restore active statusline highlight when terminal gains focus (_virt_statusline)',
+      callback = function()
+        if saved_statusline_hl then
+          api.nvim_set_hl(0, 'StatusLine', saved_statusline_hl)
+          saved_statusline_hl = nil
+        end
+      end,
+    })
   end,
 }
