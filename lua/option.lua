@@ -12,8 +12,6 @@ local uv = vim.uv
 local ac = api.nvim_create_autocmd
 local uc = api.nvim_create_user_command
 
-g.sys_reqr = {}
-g.exec = {}
 g.maxfsize_kb = 100
 g.maxfsize_b = 1024 * g.maxfsize_kb -- 1024 * KB
 
