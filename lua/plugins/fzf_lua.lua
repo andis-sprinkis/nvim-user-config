@@ -3,7 +3,7 @@ local env = require("env")
 local M = {
   'https://github.com/ibhagwan/fzf-lua',
   branch = 'main',
-  commit = '14d424a8b8a1deae8fa85f2c19c75a01a09b9cb8',
+  commit = '9ca4fe84a8edebf498043fedff653079403d8e26',
   enabled = env.sys_reqr.fzf_lua,
   config = function()
     local fzflua = require('fzf-lua')
