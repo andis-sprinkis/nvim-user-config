@@ -83,11 +83,17 @@ local M = {
 
     local function show_files_with_git()
       if vim.fn.system({ 'git', 'rev-parse', '--git-dir' }) == '.git\n' then
-        fzflua.git_files({ resume = true })
+        fzflua.git_files({
+          resume = true,
+          cwd = vim.fn.getcwd(-1, -1)
+        })
         return
       end
 
-      fzflua.files({ resume = true })
+      fzflua.files({
+        resume = true,
+        cwd = vim.fn.getcwd(-1, -1)
+      })
     end
 
     local km = vim.keymap.set
@@ -102,7 +108,10 @@ local M = {
     km(
       'n',
       '<s-tab>',
-      function() fzflua.files({ resume = true }) end,
+      function() fzflua.files({
+        resume = true,
+        cwd = vim.fn.getcwd(-1, -1)
+      }) end,
       { desc = 'Search file paths in the working directory (all) (fzf-lua)' }
     )
 
@@ -112,7 +121,7 @@ local M = {
       function() fzflua.grep({
         search = '',
         resume = true,
-        cwd = vim.bo.ft == 'directory' and vim.fn.getcwd(-1, -1) or nil
+        cwd = vim.fn.getcwd(-1, -1)
       }) end,
       { desc = 'Search text in files in the working directory (all) (fzf-lua)' }
     )
