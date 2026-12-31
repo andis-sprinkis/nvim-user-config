@@ -82,17 +82,19 @@ local M = {
     })
 
     local function show_files_with_git()
-      if vim.fn.system({ 'git', 'rev-parse', '--git-dir' }) == '.git\n' then
+      local global_cd = vim.fn.getcwd(-1, -1)
+
+      if vim.uv.fs_stat(global_cd .. "/.git") ~= nil then
         fzflua.git_files({
           resume = true,
-          cwd = vim.fn.getcwd(-1, -1)
+          cwd = global_cd
         })
         return
       end
 
       fzflua.files({
         resume = true,
-        cwd = vim.fn.getcwd(-1, -1)
+        cwd = global_cd
       })
     end
 
