@@ -64,6 +64,8 @@ env.PATH = fn.stdpath('config') .. '/bin:' .. env.PATH
 
 vim.cmd("packadd nvim.undotree")
 
+require('vim._core.ui2').enable({ enable = true })
+
 cmd.aunmenu("PopUp.How-to\\ disable\\ mouse")
 cmd.amenu("PopUp.-2-", "<Nop>")
 cmd.amenu("PopUp.Up\\ directory", "<Plug>(nvim-dir-up)")
