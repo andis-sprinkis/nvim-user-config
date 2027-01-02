@@ -265,36 +265,53 @@ local M = {
     -- })
     --
 
-    local ft_ignore_lsp = { 'directory', 'futigive', 'lazy', 'mason', 'man', 'help', 'qf', '' }
-    local lsp_severity = { { 1, 'E' }, { 2, 'W' }, { 3, 'I' }, { 4, 'H' } }
+    local ft_ignore_lsp = { 'directory', 'fugitive', 'lazy', 'mason', 'man', 'help', 'qf', '' }
 
-    api.nvim_create_autocmd(
-      'DiagnosticChanged',
-      {
-        callback = function()
-          if bo.buftype ~= ''
-              or vim.tbl_contains(ft_ignore_lsp, bo.ft)
-              or vim.tbl_isempty(lsp.get_clients({ bufnr = 0 }))
-          then
-            b.statl_lsp = nil
-            return
+    local severity = diagnostic.severity
+    local lsp_severity = {
+      { severity.ERROR, 'E' },
+      { severity.WARN,  'W' },
+      { severity.INFO,  'I' },
+      { severity.HINT,  'H' },
+    }
+
+    api.nvim_create_autocmd({ 'DiagnosticChanged', 'LspDetach' }, {
+      group = augroup,
+      desc = 'Update statusline LSP diagnostic counts (mason.nvim, _virt_statusline)',
+      callback = function(args)
+        local buf = args.buf
+        if not api.nvim_buf_is_valid(buf) then
+          return
+        end
+
+        if bo[buf].buftype ~= ''
+            or vim.tbl_contains(ft_ignore_lsp, bo[buf].ft)
+            or vim.tbl_isempty(lsp.get_clients({ bufnr = buf }))
+        then
+          vim.b[buf].statl_lsp = nil
+          if vim.fn.bufwinid(buf) ~= -1 then
+            vim.cmd.redrawstatus()
           end
+          return
+        end
 
-          local msg = {}
+        local counts = diagnostic.count(buf)
+        local msg = {}
 
-          for _, ty in ipairs(lsp_severity) do
-            local n = diagnostic.get(0, { severity = ty[1] })
-            if #n > 0 then
-              table.insert(msg, ty[2] .. ':' .. #n)
-            end
+        for _, ty in ipairs(lsp_severity) do
+          local n = counts[ty[1]] or 0
+          if n > 0 then
+            msg[#msg + 1] = ty[2] .. ':' .. n
           end
+        end
 
-          b.statl_lsp = #msg > 0 and table.concat(msg, ' ') or nil
-        end,
-        group = augroup,
-        desc = "TODO DESC (user)"
-      }
-    )
+        vim.b[buf].statl_lsp = #msg > 0 and table.concat(msg, ' ') or nil
+
+        if vim.fn.bufwinid(buf) ~= -1 then
+          vim.cmd.redrawstatus()
+        end
+      end,
+    })
   end,
   dependencies = {
     'https://github.com/RRethy/vim-illuminate',
