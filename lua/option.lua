@@ -315,24 +315,44 @@ ac(
   }
 )
 
-ac(
-  { 'BufReadPre', 'BufWritePost', 'FileChangedShell' },
-  {
-    callback = function()
-      local ok, stats = pcall(uv.fs_stat, api.nvim_buf_get_name(api.nvim_get_current_buf()))
+ac({ 'BufReadPre', 'BufWritePost', 'FileChangedShellPost' }, {
+  group = augroup,
+  desc = 'Determine if the buffer file is large (user)',
+  callback = function(args)
+    local buf = args.buf
+    if not api.nvim_buf_is_valid(buf) then
+      return
+    end
 
-      if ok and stats and (stats.size > g.maxfsize_b) then
-        b.largef = true
-        optl.foldmethod = "manual"
-        return
+    local fname = api.nvim_buf_get_name(buf)
+    local stats = fname ~= '' and uv.fs_stat(fname) or nil
+    local is_large = stats ~= nil and (stats.size > g.maxfsize_b)
+
+    vim.b[buf].largef = is_large
+
+    if is_large then
+      for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+        vim.wo[win].foldmethod = 'manual'
       end
+    end
 
-      b.largef = false
-    end,
-    group = augroup,
-    desc = "Determine if the current file is large (user)"
-  }
-)
+    api.nvim_exec_autocmds('User', {
+      pattern = 'LargeFileUpdated',
+      data = { buf = buf },
+    })
+  end,
+})
+
+-- Ensure windows opened later for an already-flagged large buffer also get manual folding
+ac('BufWinEnter', {
+  group = augroup,
+  desc = 'Disable expensive folding when displaying a large buffer (user)',
+  callback = function(args)
+    if vim.b[args.buf].largef then
+      vim.wo[api.nvim_get_current_win()].foldmethod = 'manual'
+    end
+  end,
+})
 
 ac(
   'BufEnter',

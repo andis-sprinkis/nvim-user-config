@@ -7,10 +7,9 @@ local M = {
       indent = { char = '│' },
     })
     local hooks = require "ibl.hooks"
-    hooks.register(
-      hooks.type.ACTIVE,
-      function() return not vim.b.largef end
-    )
+    hooks.register(hooks.type.ACTIVE, function(bufnr)
+      return not vim.b[bufnr].largef
+    end)
   end,
   dependencies = {
     'https://github.com/nvim-treesitter/nvim-treesitter',

@@ -6,7 +6,9 @@ local M = {
     require('illuminate').configure({
       filetypes_denylist = {},
       delay = 675,
-      should_enable = function() return not vim.b.largef end
+      should_enable = function(bufnr)
+        return not vim.b[bufnr].largef
+      end
     })
   end,
   dependencies = { 'https://github.com/nvim-treesitter/nvim-treesitter' }

@@ -42,7 +42,7 @@ local M = {
       option = {
         get_bufnrs = function()
           if vim.b.largef then return {} end
-          return { buf = vim.api.nvim_get_current_buf() }
+          return { vim.api.nvim_get_current_buf() }
         end
       }
     }

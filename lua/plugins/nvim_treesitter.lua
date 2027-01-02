@@ -109,23 +109,19 @@ local M = {
 
     local augroup = api.nvim_create_augroup("nvim_treesitter_user", { clear = true })
 
-    api.nvim_create_autocmd(
-      'FileType', {
-        pattern = ft,
-        callback = function()
-          if vim.b.largef then return end
-
-          vim.treesitter.start()
-
-          vim.wo[0][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
-          vim.wo[0][0].foldmethod = 'expr'
-
-          vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-        end,
-        group = augroup,
-        desc = "Initialize nvim-treesitter (nvim-treesitter)"
-      }
-    )
+    api.nvim_create_autocmd('FileType', {
+      pattern = ft,
+      group = augroup,
+      desc = 'Initialize nvim-treesitter (nvim-treesitter)',
+      callback = function(args)
+        local buf = args.buf
+        if vim.b[buf].largef then return end
+        vim.treesitter.start(buf)
+        vim.wo[0][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+        vim.wo[0][0].foldmethod = 'expr'
+        vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+      end,
+    })
   end
 }
 

@@ -32,13 +32,22 @@ return {
 
     local largef_msg = '[Size >' .. g.maxfsize_kb .. 'K]'
 
-    local function set_statl_largef()
-      if bo.buftype ~= '' and bo.buftype ~= 'help' then
-        b.statl_largef = nil
+    local function set_statl_largef(args)
+      local buf = (args and args.data and args.data.buf) or (args and args.buf) or api.nvim_get_current_buf()
+      if not api.nvim_buf_is_valid(buf) then
         return
       end
 
-      b.statl_largef = b.largef and largef_msg or ''
+      if bo[buf].buftype ~= '' and bo[buf].buftype ~= 'help' then
+        vim.b[buf].statl_largef = nil
+        return
+      end
+
+      vim.b[buf].statl_largef = vim.b[buf].largef and largef_msg or nil
+
+      if vim.fn.bufwinid(buf) ~= -1 then
+        vim.cmd.redrawstatus()
+      end
     end
 
     local ft_ignore_encfmt = { 'directory', 'fugitive', 'lazy', 'mason', 'man', 'help', 'qf' }
@@ -164,12 +173,9 @@ return {
     end
 
     ac(
+      'User',
       {
-        'BufReadPre',
-        'BufWritePost',
-        'FileChangedShellPost',
-      },
-      {
+        pattern = 'LargeFileUpdated',
         callback = set_statl_largef,
         group = augroup,
         desc = 'Update large file warning indicator in statusline (_virt_statusline)',

@@ -14,34 +14,42 @@ local M = {
 
     local augroup = vim.api.nvim_create_augroup("gitsigns_nvim_user", { clear = true })
 
-    api.nvim_create_autocmd({ 'BufEnter', 'User' }, {
-      pattern = { '*', 'GitSignsUpdate' },
+    local function update_statl_git(args)
+      local buf = args.buf
+      if not api.nvim_buf_is_valid(buf) then
+        return
+      end
+
+      if vim.tbl_contains(ft_ignore_git, vim.bo[buf].ft) then
+        vim.b[buf].statl_git = nil
+        return
+      end
+
+      local head = vim.b[buf].gitsigns_head or vim.g.gitsigns_head
+      local status = vim.b[buf].gitsigns_status
+
+      if head and status and status ~= '' then
+        vim.b[buf].statl_git = head .. ' ' .. status
+      else
+        vim.b[buf].statl_git = head
+      end
+
+      if vim.fn.bufwinid(buf) ~= -1 then
+        vim.cmd.redrawstatus()
+      end
+    end
+
+    api.nvim_create_autocmd('BufEnter', {
       group = augroup,
-      desc = 'Update the statusline Git status variable from gitsigns (gitsigns, _virt_statusline)',
-      callback = function(args)
-        local buf = args.buf
-        if not api.nvim_buf_is_valid(buf) then
-          return
-        end
+      desc = 'Update statusline Git status on buffer enter (gitsigns, _virt_statusline)',
+      callback = update_statl_git,
+    })
 
-        if vim.tbl_contains(ft_ignore_git, vim.bo[buf].ft) then
-          vim.b[buf].statl_git = nil
-          return
-        end
-
-        local head = vim.b[buf].gitsigns_head or vim.g.gitsigns_head
-        local status = vim.b[buf].gitsigns_status
-
-        if head and status and status ~= '' then
-          vim.b[buf].statl_git = head .. ' ' .. status
-        else
-          vim.b[buf].statl_git = head
-        end
-
-        if vim.fn.bufwinid(buf) ~= -1 then
-          vim.cmd.redrawstatus()
-        end
-      end,
+    api.nvim_create_autocmd('User', {
+      pattern = 'GitSignsUpdate',
+      group = augroup,
+      desc = 'Update statusline Git status on gitsigns update (gitsigns, _virt_statusline)',
+      callback = update_statl_git,
     })
   end,
   event = 'VeryLazy'

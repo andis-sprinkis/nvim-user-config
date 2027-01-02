@@ -20,14 +20,16 @@ local M = {
 
     local ac = vim.api.nvim_create_autocmd
 
-    ac({ 'BufRead' }, {
-      callback = function()
-        if vim.b.largef then
-          vim.cmd("ColorizerDetachFromBuffer")
+    ac('User', {
+      pattern = 'LargeFileUpdated',
+      group = augroup,
+      desc = 'Detach nvim-colorizer from large buffer (nvim-colorizer)',
+      callback = function(args)
+        local buf = args.data.buf
+        if vim.b[buf].largef then
+          require('colorizer').detach_from_buffer(buf)
         end
       end,
-      group = augroup,
-      desc = "Detach nvim-colorizer from large buffer (nvim-colorizer)"
     })
   end
 }
