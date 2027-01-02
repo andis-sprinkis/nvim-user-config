@@ -13,7 +13,7 @@ return {
     local augroup = api.nvim_create_augroup("_virt_statusline", { clear = true })
     local ac = api.nvim_create_autocmd
 
-    local statl =
+    o.statusline =
         '%#StatusLineNC#'
         .. '%('
         .. '%( ' .. "%{exists('b:statl_git')?b:statl_git:''}" .. '%)' -- ./gitsigns_nvim.lua
@@ -29,8 +29,6 @@ return {
         .. '%(' .. "%{exists('b:statl_encfmt')?b:statl_encfmt:''}" .. ' %)'
         .. '%3c %2l/%-L %3p%%'
         .. ' %)'
-
-    o.statusline = statl
 
     local largef_msg = '[Size >' .. g.maxfsize_kb .. 'K]'
 
